@@ -49,7 +49,8 @@ class HeadlineGetter
         return ceil($this->totalLen / $this->headlineCount);
     }
 
-    public function getHeadlineText() {
+    public function getHeadlineText()
+    {
         //$this->headlineText = strtolower($this->headlineText);
         /*$sanitize = [
             '’',
@@ -68,18 +69,29 @@ class HeadlineGetter
         return $this->headlineText;
     }
 
-    public function __construct()
+    private function exportSourceText()
     {
-        $srcList = self::readSourceList();
-        for($srcCount = 0; $srcCount < count($srcList); $srcCount++) {
-            $xmlDoc = self::getXML($srcList[$srcCount]);
-            if($xmlDoc) {
-                $this->curSrc = $srcList[$srcCount];
-                $items=$xmlDoc->getElementsByTagName('item');
-                $this->headlineText = $this->headlineText . self::printTitles($items);
-            } else {
-                echo 'failed to retrieve data from ' . $this->curSrc . '<br>';
+        echo $this->headlineText;
+    }
+
+    public function __construct($source)
+    {
+        if($source) {
+            $srcList = self::readSourceList();
+            for($srcCount = 0; $srcCount < count($srcList); $srcCount++) {
+                $xmlDoc = self::getXML($srcList[$srcCount]);
+                if($xmlDoc) {
+                    $this->curSrc = $srcList[$srcCount];
+                    $items=$xmlDoc->getElementsByTagName('item');
+                    $this->headlineText = $this->headlineText . self::printTitles($items);
+                } else {
+                    echo 'failed to retrieve data from ' . $this->curSrc . '<br>';
+                }
             }
+            $this->exportSourceText();
         }
     }
 }
+
+$source = $_GET['source'];
+$headlineGetter = new HeadlineGetter($source);

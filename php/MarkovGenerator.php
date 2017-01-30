@@ -82,5 +82,3 @@
 
     $order = $_GET['order'];
     $markov = new MarkovGenerator($order);
-
-?>

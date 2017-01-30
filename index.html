@@ -22,7 +22,7 @@
                         document.getElementById("sourceStatus").innerHTML=this.responseText;
                     }
                 }
-                xmlhttp.open("GET","./php/MarkovGenerator.php?order=" + orderNum,true);
+                xmlhttp.open("GET","./php/HeadlineGetter.php?source=1",true);
                 xmlhttp.send();
             }
 
