@@ -2,7 +2,8 @@
 
 class HeadlineGetter
 {
-    private $fileLocation = '../feedfile.txt';
+    private $headlineFileLocation = '/var/www/html/theunderempire.com/public_html/rssgenerator/headlines.txt';
+    private $feedFileLocation = '../feedfile.txt';
     private $headlineText = '';
     private $curSrc = '';
     private $totalLen = 0;
@@ -12,7 +13,7 @@ class HeadlineGetter
     private function readSourceList()
     {
         $srcs = array();
-        $feedFile = fopen($this->fileLocation, 'r') or die("Unable to open file!");
+        $feedFile = fopen($this->feedFileLocation, 'r') or die("Unable to open file!");
         while(!feof($feedFile)) {
             $line = (string) trim(fgets($feedFile));
             if($line) array_push($srcs, $line);
@@ -30,17 +31,17 @@ class HeadlineGetter
     // Prints the <title>s of the XML items passed in
     private function printTitles($items, $titleLimit = 5)
     {
-        $string = '';
+        $fp = fopen($this->headlineFileLocation, 'a') or die('Could not open file');
+
         for ($i=0; $i<$titleLimit; $i++) {
             if($items->item($i)) {
-                $item_title=$items->item($i)->getElementsByTagName('title')->item(0)->childNodes->item(0)->nodeValue;
+                $itemTitle=$items->item($i)->getElementsByTagName('title')->item(0)->childNodes->item(0)->nodeValue;
                 $this->headlineCount++;
-                $this->totalLen += strlen($item_title);
-                $string = $string . ' ' . $item_title;
-            } //else echo $this->curSrc;
+                $this->totalLen += strlen($itemTitle);
+                fwrite($fp, $itemTitle . "\n");
+            }
         }
-        
-        return $string;
+        fclose($fp);
     }
 
     public function getAvgHeadlineLength()
@@ -51,10 +52,14 @@ class HeadlineGetter
 
     public function getHeadlineText()
     {
-        //$this->headlineText = strtolower($this->headlineText);
-        /*$sanitize = [
+        return $this->headlineText;
+    }
+
+    private function sanitizeHeadlines()
+    {
+        $this->headlineText = strtolower($this->headlineText);
+        $sanitize = [
             '’',
-            ':',
             '!',
             '\'',
             '"',
@@ -65,33 +70,61 @@ class HeadlineGetter
             '|',
         ];
         $this->headlineText = str_replace($sanitize, '', $this->headlineText);
-        */
-        return $this->headlineText;
     }
 
-    private function exportSourceText()
-    {
-        echo $this->headlineText;
+    private function readTitles() {
+        // Read from file
+        $fp = fopen($this->headlineFileLocation, 'r') or die('Could not open file');
+        while(! feof($fp))
+        {
+            $string = fgets($fp) . "<br>";
+            $this->headlineText = $this->headlineText . $string;
+        }
+        fclose($fp);
+
+        // Sanitize the headline
+        $this->sanitizeHeadlines();
+
+        // TODO: REMOVE THIS
+        //echo $this->headlineText;
     }
 
-    public function __construct($source)
+    private function writeHeadlinesToFile()
     {
-        if($source) {
-            $srcList = self::readSourceList();
+            $srcList = $this->readSourceList();
             for($srcCount = 0; $srcCount < count($srcList); $srcCount++) {
-                $xmlDoc = self::getXML($srcList[$srcCount]);
+                $xmlDoc = $this->getXML($srcList[$srcCount]);
                 if($xmlDoc) {
                     $this->curSrc = $srcList[$srcCount];
                     $items=$xmlDoc->getElementsByTagName('item');
-                    $this->headlineText = $this->headlineText . self::printTitles($items);
+                    $this->printTitles($items);
                 } else {
                     echo 'failed to retrieve data from ' . $this->curSrc . '<br>';
                 }
             }
-            $this->exportSourceText();
+            echo 'completed';
+    }
+
+    private function clearHeadlinesFile()
+    {
+        $fp = fopen($this->headlineFileLocation, 'w') or die('Could not open file');
+        fclose($fp);
+    }
+
+    public function __construct($source)
+    {
+        // If source, need to pull in article and write them to file
+        if($source) {
+            $this->clearHeadlinesFile();
+            $this->writeHeadlinesToFile();
+        } else {
+            $this->readTitles();
         }
     }
 }
 
 $source = $_GET['source'];
-$headlineGetter = new HeadlineGetter($source);
+
+if($source) {
+    $headlineGetter = new HeadlineGetter($source);
+}
