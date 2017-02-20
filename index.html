@@ -2,13 +2,13 @@
     <head>
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
         <script>
-            function showRSS(orderNum) {
+            function generateHeadline(orderNum) {
                 document.getElementById("rssOutput").innerHTML="";
 
                 var xmlhttp = createHttpObj();
                 xmlhttp.onreadystatechange=function() {
                     if (this.readyState==4 && this.status==200) {
-                    document.getElementById("rssOutput").innerHTML=this.responseText;
+                        document.getElementById("rssOutput").innerHTML=this.responseText;
                     }
                 }
                 xmlhttp.open("GET","./php/MarkovGenerator.php?order=" + orderNum,true);
@@ -40,9 +40,8 @@
             $(document).ready(function() {
                 $("button#order").click(function() {
                     var orderNum = parseInt($("input#order").val());
-                    //console.log(orderNum, typeof orderNum);
                     if(typeof orderNum !== 'number' || orderNum > 20 || orderNum < 1) orderNum = 5;
-                    showRSS(orderNum);
+                    generateHeadline(orderNum);
                 });
 
                 $("button#sourcePull").click(function() {

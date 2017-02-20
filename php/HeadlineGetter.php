@@ -38,7 +38,7 @@ class HeadlineGetter
                 $itemTitle=$items->item($i)->getElementsByTagName('title')->item(0)->childNodes->item(0)->nodeValue;
                 $this->headlineCount++;
                 $this->totalLen += strlen($itemTitle);
-                fwrite($fp, $itemTitle . "\n");
+                fwrite($fp, $itemTitle . " ");
             }
         }
         fclose($fp);
